@@ -3,47 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Мастер настройки HyperOS для Xiaomi, Redmi и POCO</title>
+<title>Правильные настройки Xiaomi от На СвяZи</title>
 <meta name="description" content="Пошаговая настройка HyperOS: реклама, батарея, скорость интерфейса и ADB.">
 <style>
-:root{--bg:#000;--card:#15171c;--soft:#22252d;--text:#f2f3f5;--muted:#9aa0ab;--accent:#3482ff;--ok:#35c46a;--warn:#f5b82e;--bad:#ff5d55;color-scheme:dark}
-[data-theme="light"]{--bg:#f2f3f7;--card:#fff;--soft:#e9ebf1;--text:#14161a;--muted:#5d6472;--accent:#0a66e8;--ok:#14803c;--warn:#8a5d00;--bad:#c4261d;color-scheme:light}
+:root{--bg:#0D0F14;--card:#161922;--line:#252A37;--soft:#1f2330;--text:#F3F5F9;--muted:#9BA3B5;--red:#E63946;--btn:#D62839;--cyan:#00D2FF;--cyan-text:#00D2FF;--ok:#3DD17A;--warn:#FFC23D;--bad:#FF6B74;color-scheme:dark}
+[data-theme="light"]{--bg:#F4F6F9;--card:#fff;--line:#DCE1EA;--soft:#EDF0F5;--text:#141821;--muted:#586174;--cyan-text:#006D87;--ok:#137A3E;--warn:#855A00;--bad:#C01F2E;color-scheme:light}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Roboto,sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-button{font:inherit;color:inherit;border:0;cursor:pointer;background:var(--soft);border-radius:14px;min-height:48px;padding:10px 16px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{display:flex;gap:12px;align-items:flex-start;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:20px}
-h1{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em}
-header p{color:var(--muted);margin-top:8px}
-#theme{margin-left:auto;flex:none}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--soft);border:1px solid var(--line);border-radius:16px;min-height:48px;padding:10px 16px;transition:transform .15s,border-color .2s,background .2s}
+button:hover{border-color:var(--cyan)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+header{display:flex;gap:12px;align-items:center;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:12px}
+.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--red);box-shadow:0 4px 14px #0006;flex:none}
+h1{font-size:1.3rem;line-height:1.2;letter-spacing:-.01em;flex:1;min-width:0}
+#theme{flex:none;width:48px;padding:0}
+.intro p{color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:30px;border:1px solid var(--red);color:var(--text);text-decoration:none;font-size:.92rem;font-weight:600}
+.panel{background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
 fieldset{border:0;padding:0;margin-bottom:14px;min-width:0}
 legend{color:var(--muted);font-size:.9rem;margin-bottom:6px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}
-.tabs button[aria-pressed="true"],.primary{background:var(--accent);color:#fff;font-weight:600}
-#share{width:100%;margin-bottom:12px}
-.progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.92rem}
+.tabs button[aria-pressed="true"],.primary{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+.tabs button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--cyan),0 0 14px #00d2ff66}
+#share{width:100%}
+.progress{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}
 .track{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:8px}
-#bar{height:100%;width:0;background:var(--ok);transition:width .3s}
-h2{font-size:1.25rem;margin:28px 0 12px}
-.card{background:var(--card);border:2px solid transparent;border-radius:24px;padding:18px;margin-bottom:12px;transition:border-color .3s}
+#bar{height:100%;width:0;background:var(--red);transition:width .3s}
+h2{font-size:1.3rem;margin:28px 0 12px;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px;transition:border-color .3s,transform .2s}
+@media (hover:hover){.card:hover{transform:translateY(-2px);border-color:#00d2ff80}}
 .card.done{border-color:var(--ok)}
 .card.done .body{opacity:.55}
 .card.done h3{text-decoration:line-through}
 .check{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600}
-.check input{width:30px;height:30px;accent-color:var(--ok);flex:none}
-.badge{margin-left:auto;font-size:.8rem;padding:4px 10px;border-radius:20px;border:1px solid currentColor}
+.check input{width:30px;height:30px;accent-color:var(--red);flex:none;transition:transform .15s}
+.check:active input{transform:scale(.85)}
+.badge{margin-left:auto;font-size:.8rem;padding:3px 10px;border-radius:20px;border:1px solid currentColor}
 .safe{color:var(--ok)}.warn{color:var(--warn)}.expert{color:var(--bad)}
-h3{font-size:1.1rem;margin:8px 0 10px}
-.path{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin-bottom:10px;font-size:.85rem}
+h3{font-size:1.15rem;line-height:1.35;margin:8px 0 10px}
+.path{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin-bottom:10px;font:600 .82rem/1.4 ui-monospace,"Roboto Mono",Menlo,monospace}
 .path li{display:flex;align-items:center;gap:6px}
 .path li+li::before{content:"›";color:var(--muted)}
-.path span{background:var(--soft);border-radius:8px;padding:4px 9px}
+.path span{background:#00d2ff17;border:1px solid #00d2ff66;color:var(--cyan-text);border-radius:9px;padding:4px 9px}
 .copy{background:var(--soft);border-radius:16px;padding:12px;margin-top:12px}
 .copy small{color:var(--muted)}
 .copy code{display:block;overflow-wrap:anywhere;margin:4px 0 10px;user-select:all}
-.copy button{width:100%;background:var(--card)}
+.copy button,.spoiler{width:100%;border-color:var(--cyan);color:var(--cyan-text);font-weight:600}
+.spoiler{margin-top:12px}
+.shot{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s,visibility .3s}
+.shot.open{grid-template-rows:1fr;visibility:visible}
+.shot>div{overflow:hidden;min-height:0;text-align:center}
+.shotimg{padding:0;margin-top:10px;background:none;border:0;max-width:100%}
+.shotimg img{display:block;max-width:100%;max-height:320px;border-radius:16px}
+.shot p{color:var(--muted);padding-top:10px}
+#box{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;border:0;padding:64px 12px 12px;background:#000e;overflow:auto;text-align:center}
+#box img{width:100%;max-width:720px;border-radius:16px;cursor:zoom-in}
+#box img.zoom{width:220%;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;background:var(--btn);color:#fff;border:0}
 .ad:empty{display:none}
 .ad{margin:24px 0;min-height:100px}
 .empty{color:var(--muted);padding:32px 0;text-align:center}
@@ -52,25 +72,33 @@ footer h2{color:var(--text)}
 footer ul{padding-left:20px;margin-bottom:16px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:30px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;width:max-content;max-width:90vw}
 #toast.show{opacity:1}
-dialog{margin:auto;border:0;border-radius:24px;padding:22px;background:var(--card);color:var(--text);max-width:min(90vw,360px)}
-dialog::backdrop{background:#0009}
-dialog div{display:flex;gap:8px;margin-top:16px}
-dialog button{flex:1}
+#confirm{margin:auto;border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--card);color:var(--text);max-width:min(90vw,360px)}
+dialog::backdrop{background:#000b}
+#confirm div{display:flex;gap:8px;margin-top:16px}
+#confirm button{flex:1}
+@media (min-width:700px){.logo{width:56px;height:56px}h1{font-size:1.6rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <div>
-    <h1>Настрой HyperOS</h1>
-    <p>Меньше рекламы, дольше батарея, быстрее интерфейс. Отмечайте шаги по ходу настройки.</p>
-  </div>
+  <img class="logo" src="logo.png" alt="Логотип канала На СвяZи" width="56" height="56" onerror="this.hidden=true">
+  <h1>Правильные настройки Xiaomi от На СвяZи</h1>
   <button id="theme" type="button" aria-label="Сменить тему">☀️</button>
 </header>
+<div class="wrap intro">
+  <p>Меньше рекламы в HyperOS на Xiaomi, Redmi и POCO. Отмечайте шаги по ходу настройки.</p>
+  <nav class="links" aria-label="Каналы">
+    <a href="https://t.me/na_sviazi" target="_blank" rel="noopener">Наш Telegram</a>
+    <a href="https://dzen.ru/na_sviazi" target="_blank" rel="noopener">Наш Дзен</a>
+  </nav>
+</div>
 
 <section class="wrap" aria-label="Фильтры">
+  <div class="panel">
   <div id="filters"></div>
   <button id="share" type="button">Поделиться конфигурацией</button>
+  </div>
 </section>
 
 <div class="progress">
@@ -103,6 +131,10 @@ dialog button{flex:1}
   <p>Названия и расположение пунктов зависят от модели, региона и версии прошивки. Все действия вы выполняете на свой риск. Сайт не связан с компанией Xiaomi.</p>
 </footer>
 
+<dialog id="box" aria-label="Скриншот">
+  <button type="button" id="close">Закрыть ✕</button>
+  <img id="big" src="" alt="Скриншот настройки">
+</dialog>
 <div id="toast" role="status"></div>
 <dialog id="confirm">
   <p>Сбросить все отметки о выполнении, включая скрытые фильтрами?</p>
@@ -120,6 +152,7 @@ dialog button{flex:1}
    regions  — 'global', 'ru', 'eea', 'cn'
    level    — 'basic' | 'adb'
    copy     — необязательно: {label, text}
+   image    — необязательно: файл скриншота рядом с index.html, например 'msa.jpg'
    Категории идут в порядке первого появления в массиве. */
 const ALL_B = ['xiaomi','redmi','poco'];
 const ALL_R = ['global','ru','eea','cn'];
@@ -130,7 +163,8 @@ const setupSteps = [
    safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
    path:['Настройки', 'Отпечатки, данные лица и блокировка экрана', 'Доступ к личным данным'],
    desc:'Отключите msa (рекламная служба MIUI System Ads) и «Отчёт», подтвердив отзыв доступа. Если переключатель включился обратно, подключите мобильный интернет и повторите. System Daemon (MiuiDaemon) не трогайте.',
-   copy:{label:'Название службы', text:'msa'}},
+   copy:{label:'Название службы', text:'msa'},
+   image:'msa.jpg'},
   {id:'privacy', category:'Главное: системная реклама', title:'Отключить персонализацию рекламы',
    safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
    path:['Настройки', 'Отпечатки, данные лица и блокировка экрана', 'Конфиденциальность', 'Рекламные службы'],
@@ -250,6 +284,8 @@ function card(s){
     </div>
     ${s.copy ? `<div class="copy"><small>${esc(s.copy.label)}</small><code>${esc(s.copy.text)}</code>
       <button type="button" data-copy="${esc(s.copy.text)}">Скопировать</button></div>` : ''}
+    ${s.image ? `<button type="button" class="spoiler" data-shot aria-expanded="false">🖼️ Показать скриншот подсказки</button>
+      <div class="shot"><div><button type="button" class="shotimg" data-zoom aria-label="Открыть на весь экран"><img data-src="${esc(s.image)}" alt="Скриншот: ${esc(s.title)}"></button></div></div>` : ''}
   </article>`;
 }
 
@@ -315,6 +351,12 @@ document.addEventListener('click', e => {
     store.set('hos-filters', JSON.stringify(state));
     render();
   } else if (b.dataset.copy) copyText(b.dataset.copy);
+  else if ('shot' in b.dataset) toggleShot(b);
+  else if ('zoom' in b.dataset) {
+    $('#big').src = b.querySelector('img').src;
+    $('#big').classList.remove('zoom');
+    $('#box').showModal();
+  }
 });
 
 document.addEventListener('change', e => {
@@ -325,6 +367,21 @@ document.addEventListener('change', e => {
   store.set('hos-done', JSON.stringify([...done]));
   progress();
 });
+
+function toggleShot(b){
+  const shot = b.nextElementSibling;
+  const open = shot.classList.toggle('open');
+  b.setAttribute('aria-expanded', open);
+  b.textContent = open ? '🖼️ Скрыть скриншот' : '🖼️ Показать скриншот подсказки';
+  const img = shot.querySelector('img');
+  if (open && img && !img.src) {
+    img.onerror = () => { img.closest('button').outerHTML = '<p>Скриншот пока не загружен.</p>'; };
+    img.src = img.dataset.src;
+  }
+}
+$('#close').onclick = () => $('#box').close();
+$('#big').onclick = e => e.target.classList.toggle('zoom');
+$('#box').onclick = e => { if (e.target.id === 'box') e.target.close(); };
 
 $('#share').onclick = () => {
   const url = new URL(location.href);
