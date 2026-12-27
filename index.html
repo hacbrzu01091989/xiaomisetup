@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мастер настройки HyperOS для Xiaomi, Redmi и POCO</title>
+<meta name="description" content="Пошаговая настройка HyperOS: реклама, батарея, скорость интерфейса и ADB.">
+<style>
+:root{--bg:#000;--card:#15171c;--soft:#22252d;--text:#f2f3f5;--muted:#9aa0ab;--accent:#3482ff;--ok:#35c46a;--warn:#f5b82e;--bad:#ff5d55;color-scheme:dark}
+[data-theme="light"]{--bg:#f2f3f7;--card:#fff;--soft:#e9ebf1;--text:#14161a;--muted:#5d6472;--accent:#0a66e8;--ok:#14803c;--warn:#8a5d00;--bad:#c4261d;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:var(--soft);border-radius:14px;min-height:48px;padding:10px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;gap:12px;align-items:flex-start;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:20px}
+h1{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em}
+header p{color:var(--muted);margin-top:8px}
+#theme{margin-left:auto;flex:none}
+fieldset{border:0;padding:0;margin-bottom:14px;min-width:0}
+legend{color:var(--muted);font-size:.9rem;margin-bottom:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button[aria-pressed="true"],.primary{background:var(--accent);color:#fff;font-weight:600}
+#share{width:100%;margin-bottom:12px}
+.progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.92rem}
+.track{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:8px}
+#bar{height:100%;width:0;background:var(--ok);transition:width .3s}
+h2{font-size:1.25rem;margin:28px 0 12px}
+.card{background:var(--card);border:2px solid transparent;border-radius:24px;padding:18px;margin-bottom:12px;transition:border-color .3s}
+.card.done{border-color:var(--ok)}
+.card.done .body{opacity:.55}
+.card.done h3{text-decoration:line-through}
+.check{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600}
+.check input{width:30px;height:30px;accent-color:var(--ok);flex:none}
+.badge{margin-left:auto;font-size:.8rem;padding:4px 10px;border-radius:20px;border:1px solid currentColor}
+.safe{color:var(--ok)}.warn{color:var(--warn)}.expert{color:var(--bad)}
+h3{font-size:1.1rem;margin:8px 0 10px}
+.path{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin-bottom:10px;font-size:.85rem}
+.path li{display:flex;align-items:center;gap:6px}
+.path li+li::before{content:"›";color:var(--muted)}
+.path span{background:var(--soft);border-radius:8px;padding:4px 9px}
+.copy{background:var(--soft);border-radius:16px;padding:12px;margin-top:12px}
+.copy small{color:var(--muted)}
+.copy code{display:block;overflow-wrap:anywhere;margin:4px 0 10px;user-select:all}
+.copy button{width:100%;background:var(--card)}
+.ad:empty{display:none}
+.ad{margin:24px 0;min-height:100px}
+.empty{color:var(--muted);padding:32px 0;text-align:center}
+footer{color:var(--muted);padding-top:12px;padding-bottom:calc(32px + env(safe-area-inset-bottom));font-size:.93rem}
+footer h2{color:var(--text)}
+footer ul{padding-left:20px;margin-bottom:16px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:30px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;width:max-content;max-width:90vw}
+#toast.show{opacity:1}
+dialog{margin:auto;border:0;border-radius:24px;padding:22px;background:var(--card);color:var(--text);max-width:min(90vw,360px)}
+dialog::backdrop{background:#0009}
+dialog div{display:flex;gap:8px;margin-top:16px}
+dialog button{flex:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div>
+    <h1>Настрой HyperOS</h1>
+    <p>Меньше рекламы, дольше батарея, быстрее интерфейс. Отмечайте шаги по ходу настройки.</p>
+  </div>
+  <button id="theme" type="button" aria-label="Сменить тему">☀️</button>
+</header>
+
+<section class="wrap" aria-label="Фильтры">
+  <div id="filters"></div>
+  <button id="share" type="button">Поделиться конфигурацией</button>
+</section>
+
+<div class="progress">
+  <div class="wrap">
+    <div class="row">
+      <strong id="counter" aria-live="polite"></strong>
+      <button id="reset" type="button">Сбросить прогресс</button>
+    </div>
+    <div class="track"><div id="bar"></div></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="first"></div>
+  <!-- Место для блока РСЯ (между 1-й и 2-й категориями). Без пробелов внутри пустой блок скрыт -->
+  <div class="ad"></div>
+  <div id="rest"></div>
+  <!-- Место для блока РСЯ (внизу страницы перед футером) -->
+  <div class="ad"></div>
+</main>
+
+<footer class="wrap">
+  <h2>Что проверить после обновления HyperOS</h2>
+  <ul>
+    <li>Не включился ли снова доступ для msa и «Отчёта».</li>
+    <li>Остался ли ваш частный DNS.</li>
+    <li>Сохранились ли ограничения батареи и скорость анимаций.</li>
+    <li>Не появились ли снова рекомендации в приложениях и папках.</li>
+  </ul>
+  <p>Названия и расположение пунктов зависят от модели, региона и версии прошивки. Все действия вы выполняете на свой риск. Сайт не связан с компанией Xiaomi.</p>
+</footer>
+
+<div id="toast" role="status"></div>
+<dialog id="confirm">
+  <p>Сбросить все отметки о выполнении, включая скрытые фильтрами?</p>
+  <div>
+    <button type="button" id="no">Отмена</button>
+    <button type="button" id="yes" class="primary">Сбросить</button>
+  </div>
+</dialog>
+
+<script>
+/* ========== ДАННЫЕ: добавляйте шаги сюда ==========
+   id       — уникальный и неизменный (по нему хранится прогресс)
+   safety   — 'safe' | 'warn' | 'expert'
+   brands   — 'xiaomi', 'redmi', 'poco'
+   regions  — 'global', 'ru', 'eea', 'cn'
+   level    — 'basic' | 'adb'
+   copy     — необязательно: {label, text}
+   Категории идут в порядке первого появления в массиве. */
+const ALL_B = ['xiaomi','redmi','poco'];
+const ALL_R = ['global','ru','eea','cn'];
+/* Шаги для глобальных прошивок: меню на CN отличаются */
+const MI_R = ['global','ru','eea'];
+const setupSteps = [
+  {id:'msa', category:'Главное: системная реклама', title:'Отозвать доступ у msa и «Отчёта»',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Настройки', 'Отпечатки, данные лица и блокировка экрана', 'Доступ к личным данным'],
+   desc:'Отключите msa (рекламная служба MIUI System Ads) и «Отчёт», подтвердив отзыв доступа. Если переключатель включился обратно, подключите мобильный интернет и повторите. System Daemon (MiuiDaemon) не трогайте.',
+   copy:{label:'Название службы', text:'msa'}},
+  {id:'privacy', category:'Главное: системная реклама', title:'Отключить персонализацию рекламы',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Настройки', 'Отпечатки, данные лица и блокировка экрана', 'Конфиденциальность', 'Рекламные службы'],
+   desc:'Выключите персонализацию рекламы, использование и диагностику, участие в программе улучшения качества. Это про приватность: сама реклама от этого не исчезнет.'},
+  {id:'recs', category:'Главное: системная реклама', title:'Убрать рекомендации приложений',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Настройки', 'Приложения', '⋮', 'Прочие настройки'],
+   desc:'Отключите «Получать рекомендации» и «Уведомлять о наличии обновлений».'},
+  {id:'sysapps', category:'Главное: системная реклама', title:'Галерея и Безопасность',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Настройки', 'Приложения', '⋮', 'Прочие настройки', 'Системные приложения'],
+   desc:'Галерея: «Выбор лучших фото» и «В этот день». Безопасность: «Получать рекомендации», «Очистка» → «Получать рекомендации» и «Проверять память».'},
+  {id:'music', category:'Приложения Xiaomi', title:'Музыка',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Музыка', 'Настройки', 'Расширенные настройки'],
+   desc:'Отключите рекламу, интернет-рекомендации и персональные рекомендации.'},
+  {id:'browser', category:'Приложения Xiaomi', title:'Mi Браузер',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Mi Браузер', 'Настройки', 'Конфиденциальность и безопасность'],
+   desc:'Отключите персонализированные услуги и «Показывать рекламу». Переключатели могут быть в «Дополнительных настройках».'},
+  {id:'downloads', category:'Приложения Xiaomi', title:'Загрузки',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Загрузки', '⋮', 'Настройки'],
+   desc:'Отключите «Получать рекомендации».'},
+  {id:'themes', category:'Приложения Xiaomi', title:'Темы',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Темы', 'Профиль', 'Шестерёнка'],
+   desc:'Отключите «Показывать рекламу» и «Персональные рекомендации».'},
+  {id:'getapps', category:'Приложения Xiaomi', title:'GetApps',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['GetApps', 'Профиль', 'Шестерёнка', 'Конфиденциальность'],
+   desc:'Отключите «Персональные рекомендации».'},
+  {id:'video', category:'Приложения Xiaomi', title:'Mi Видео',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Mi Видео', 'Профиль', 'Шестерёнка'],
+   desc:'Отключите «Персональные рекомендации». Через 90 дней реклама появится снова, тогда повторите.'},
+  {id:'shareme', category:'Приложения Xiaomi', title:'ShareMe',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['ShareMe', 'Меню', 'О приложении', 'Справка и обратная связь'],
+   desc:'Отключите «Персонализацию рекламы».'},
+  {id:'files', category:'Приложения Xiaomi', title:'Проводник: отозвать согласие',
+   safety:'warn', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Проводник', 'Настройки', 'Отзыв согласия'],
+   desc:'Приложение очистит свои данные и перестанет использовать сеть. Альтернатива: сторонний файловый менеджер, например MiXplorer.'},
+  {id:'carousel', category:'Экран блокировки и рабочий стол', title:'Отключить карусель обоев',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Настройки', 'Блокировка экрана', 'Карусель обоев'],
+   desc:'Если пункта нет, а картинки и реклама на экране блокировки остаются, пока ничего не меняйте.'},
+  {id:'folders', category:'Экран блокировки и рабочий стол', title:'Убрать рекомендации в папках',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Долгое нажатие на папку', 'Изменить'],
+   desc:'Отключите «Рекомендуемое сегодня».'},
+  {id:'search', category:'Экран блокировки и рабочий стол', title:'Поиск на рабочем столе',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Поиск Xiaomi', '⋮', 'Настройки'],
+   desc:'Отключите «Рекомендации по приложениям».'},
+  {id:'widgets', category:'Экран блокировки и рабочий стол', title:'Лента виджетов',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Лента виджетов', 'Управление службами'],
+   desc:'Отключите «Предложения», а в разделе «О ленте виджетов» уберите персонализированные услуги. Если лента не нужна, отключите её в настройках рабочего стола или замените на ленту Google.'},
+  {id:'notify', category:'Уведомления', title:'Запретить рекламные уведомления',
+   safety:'safe', brands:ALL_B, regions:MI_R, level:'basic',
+   path:['Настройки', 'Приложения', 'Нужное приложение', 'Уведомления'],
+   desc:'Пройдите Игровой центр, Темы, GetApps, Mi Браузер, Mi Видео, ленту виджетов. Затем включите показ системных приложений и запретите уведомления для msa.'},
+  {id:'google', category:'Google и DNS', title:'Ограничить сбор данных Google',
+   safety:'safe', brands:ALL_B, regions:['global','ru','eea'], level:'basic',
+   path:['Настройки', 'Сервисы Google', 'Все сервисы'],
+   desc:'Отключите использование и диагностику, контекстные рекомендации (если приложениям Google не нужна постоянная геолокация) и рекламу. Рекламы меньше не станет, но данных будет собираться меньше.'},
+  {id:'dns', category:'Google и DNS', title:'Временный частный DNS против рекламы',
+   safety:'warn', brands:ALL_B, regions:ALL_R, level:'basic',
+   path:['Настройки', 'Подключение и общий доступ', 'Частный DNS-сервер'],
+   desc:'Выберите ввод имени хоста и вставьте адрес. Если пропал интернет или сломался сайт, верните «Авто».',
+   copy:{label:'Адрес DNS-сервера', text:'dns.adguard-dns.com'}}
+];
+
+/* ========== ЛОГИКА ========== */
+const FILTERS = {
+  brand:{title:'Бренд', options:{all:'Все', xiaomi:'Xiaomi', redmi:'Redmi', poco:'POCO'}},
+  region:{title:'Регион прошивки', options:{all:'Все', global:'Global (MI)', ru:'Россия (RU)', eea:'Европа (EEA)', cn:'Китай (CN)'}},
+  level:{title:'Уровень', options:{all:'Все', basic:'Базовый (без ПК)', adb:'Продвинутый (с ADB)'}}
+};
+const BADGES = {safe:'Безопасно', warn:'Внимание', expert:'Для опытных'};
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+let done = new Set();
+try { done = new Set(JSON.parse(store.get('hos-done')) || []); } catch {}
+
+const params = new URLSearchParams(location.search);
+let saved = {};
+try { saved = JSON.parse(store.get('hos-filters')) || {}; } catch {}
+const shared = Object.keys(FILTERS).some(k => params.has(k));
+const state = {};
+for (const k in FILTERS) {
+  const v = shared ? params.get(k) : saved[k];
+  state[k] = Object.hasOwn(FILTERS[k].options, v) ? v : 'all';
+}
+
+const visible = () => setupSteps.filter(s =>
+  (state.brand === 'all' || s.brands.includes(state.brand)) &&
+  (state.region === 'all' || s.regions.includes(state.region)) &&
+  (state.level === 'all' || s.level === state.level));
+
+function card(s){
+  const checked = done.has(s.id);
+  return `<article class="card ${checked ? 'done' : ''}">
+    <label class="check"><input type="checkbox" data-id="${esc(s.id)}" ${checked ? 'checked' : ''}>Выполнено
+      <span class="badge ${s.safety}">${BADGES[s.safety]}</span></label>
+    <div class="body">
+      <h3>${esc(s.title)}</h3>
+      <ol class="path">${s.path.map(p => `<li><span>${esc(p)}</span></li>`).join('')}</ol>
+      <p>${esc(s.desc)}</p>
+    </div>
+    ${s.copy ? `<div class="copy"><small>${esc(s.copy.label)}</small><code>${esc(s.copy.text)}</code>
+      <button type="button" data-copy="${esc(s.copy.text)}">Скопировать</button></div>` : ''}
+  </article>`;
+}
+
+function render(){
+  const groups = new Map();
+  visible().forEach(s => groups.set(s.category, [...(groups.get(s.category) || []), s]));
+  const html = [...groups].map(([name, items]) =>
+    `<section><h2>${esc(name)}</h2>${items.map(card).join('')}</section>`);
+  $('#first').innerHTML = html[0] || '<p class="empty">Для такого набора фильтров шагов нет. Выберите «Все» в одной из групп.</p>';
+  $('#rest').innerHTML = html.slice(1).join('');
+  document.querySelectorAll('[data-filter]').forEach(b =>
+    b.setAttribute('aria-pressed', state[b.dataset.filter] === b.dataset.value));
+  progress();
+}
+
+function progress(){
+  const list = visible();
+  const n = list.filter(s => done.has(s.id)).length;
+  const pct = list.length ? Math.round(n / list.length * 100) : 0;
+  $('#counter').textContent = `Выполнено ${n} из ${list.length} шагов (${pct}%)`;
+  $('#bar').style.width = pct + '%';
+}
+
+let timer;
+function toast(text){
+  const t = $('#toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(timer);
+  timer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); toast('Скопировано!'); }
+  catch {
+    const a = document.createElement('textarea');
+    a.value = text;
+    document.body.append(a);
+    a.select();
+    const ok = document.execCommand('copy');
+    a.remove();
+    toast(ok ? 'Скопировано!' : 'Не получилось, выделите текст вручную');
+  }
+}
+
+$('#filters').innerHTML = Object.entries(FILTERS).map(([key, f]) =>
+  `<fieldset><legend>${f.title}</legend><div class="tabs">${Object.entries(f.options).map(([v, label]) =>
+    `<button type="button" data-filter="${key}" data-value="${v}">${label}</button>`).join('')}</div></fieldset>`).join('');
+
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $('#theme').textContent = t === 'dark' ? '☀️' : '🌙';
+  store.set('hos-theme', t);
+}
+setTheme(store.get('hos-theme') === 'light' ? 'light' : 'dark');
+$('#theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.filter) {
+    state[b.dataset.filter] = b.dataset.value;
+    store.set('hos-filters', JSON.stringify(state));
+    render();
+  } else if (b.dataset.copy) copyText(b.dataset.copy);
+});
+
+document.addEventListener('change', e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  e.target.checked ? done.add(id) : done.delete(id);
+  e.target.closest('.card').classList.toggle('done', e.target.checked);
+  store.set('hos-done', JSON.stringify([...done]));
+  progress();
+});
+
+$('#share').onclick = () => {
+  const url = new URL(location.href);
+  for (const k in state) url.searchParams.set(k, state[k]);
+  copyText(url.href);
+};
+$('#reset').onclick = () => $('#confirm').showModal();
+$('#no').onclick = () => $('#confirm').close();
+$('#yes').onclick = () => {
+  done.clear();
+  store.set('hos-done', '[]');
+  $('#confirm').close();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
